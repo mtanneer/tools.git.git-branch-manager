@@ -4,10 +4,17 @@
 
 set -u
 
-GBM_VERSION="0.1.0"
+# Stamped by the Homebrew formula's `inreplace` at install time. When run from
+# a git checkout (dev/manual use) this placeholder is unchanged, so fall back
+# to `git describe` for the true version instead.
+GBM_VERSION="GBM_VERSION_PLACEHOLDER"
 
 if [ "${1:-}" = "--version" ] || [ "${1:-}" = "-v" ]; then
-    printf 'gbm %s\n' "$GBM_VERSION"
+    version="$GBM_VERSION"
+    if [ "$version" = "GBM_VERSION_PLACEHOLDER" ]; then
+        version=$(git -C "$(dirname "$0")" describe --tags --always 2>/dev/null || echo "unknown")
+    fi
+    printf 'gbm %s\n' "$version"
     exit 0
 fi
 
