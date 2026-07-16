@@ -1,0 +1,57 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout tool repo
+        uses: actions/checkout@v4
+
+      - name: Derive version
+        id: version
+        run: |
+          tag="${GITHUB_REF#refs/tags/}"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.version.outputs.tag }}" \
+            --title "${{ steps.version.outputs.tag }}" \
+            --generate-notes \
+            gbm
+
+      - name: Compute source tarball sha256
+        id: sha
+        run: |
+          url="https://github.com/${{ github.repository }}/archive/refs/tags/${{ steps.version.outputs.tag }}.tar.gz"
+          curl -sL "$url" -o source.tar.gz
+          sha256=$(shasum -a 256 source.tar.gz | cut -d' ' -f1)
+          echo "sha256=$sha256" >> "$GITHUB_OUTPUT"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Update tap formula
+        env:
+          TAP_REPO_TOKEN: ${{ secrets.TAP_REPO_TOKEN }}
+        run: |
+          git clone "https://x-access-token:${TAP_REPO_TOKEN}@github.com/mtanneer/homebrew-tools.git" tap
+          cd tap
+          formula="Formula/gbm.rb"
+          sed -i "s#url \".*\"#url \"${{ steps.sha.outputs.url }}\"#" "$formula"
+          sed -i "s#sha256 \".*\"#sha256 \"${{ steps.sha.outputs.sha256 }}\"#" "$formula"
+          if git diff --quiet; then
+            echo "Formula already up to date"
+            exit 0
+          fi
+          git config user.name "gbm-release-bot"
+          git config user.email "actions@github.com"
+          git add "$formula"
+          git commit -m "gbm ${{ steps.version.outputs.tag }}"
+          git push origin main
