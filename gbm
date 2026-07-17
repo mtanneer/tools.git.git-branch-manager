@@ -112,20 +112,22 @@ meta_for() {
 COLOR_RESET=$'\033[0m'
 COLOR_REVERSE=$'\033[7m'
 COLOR_GREEN=$'\033[32m'
-COLOR_DIM=$'\033[2m'
 COLOR_RED=$'\033[31m'
+COLOR_FOOTER=$'\033[42;30m'
+CLEAR_EOL=$'\033[K'
 
 render() {
     local rows cols
     rows=$(tput lines)
     cols=$(tput cols)
 
-    tput cup 0 0
-    tput ed
+    local frame=""
+    local line
 
-    printf '%s -- %d branch(es)%s\n' "$repo_name" "${#branches[@]}" \
-        "$( [ -n "$filter" ] && printf ' [filter: %s]' "$filter" )"
-    printf '%s\n' "----------------------------------------------------------------"
+    line=$(printf '%s -- %d branch(es)%s' "$repo_name" "${#branches[@]}" \
+        "$( [ -n "$filter" ] && printf ' [filter: %s]' "$filter" )")
+    frame="${frame}${line}${CLEAR_EOL}"$'\n'
+    frame="${frame}----------------------------------------------------------------${CLEAR_EOL}"$'\n'
 
     local list_height=$((rows - 4))
     [ "$list_height" -lt 1 ] && list_height=1
@@ -144,11 +146,11 @@ render() {
     [ "$end" -gt "$n" ] && end=$n
 
     if [ "$n" -eq 0 ]; then
-        printf '  (no branches match)\n'
+        frame="${frame}  (no branches match)${CLEAR_EOL}"$'\n'
     fi
 
     for ((i = scroll_top; i < end; i++)); do
-        local name meta current upstream subject marker line_prefix
+        local name meta current upstream subject marker
         name="${branches[$i]}"
         meta=$(meta_for "$name")
         current=$(printf '%s' "$meta" | cut -d'|' -f1)
@@ -163,31 +165,30 @@ render() {
         row_text="${row_text:0:$((cols - 1))}"
 
         if [ "$i" -eq "$selected" ]; then
-            printf '%s%s%s\n' "$COLOR_REVERSE" "$row_text" "$COLOR_RESET"
+            frame="${frame}${COLOR_REVERSE}${row_text}${COLOR_RESET}${CLEAR_EOL}"$'\n'
         elif [ "$current" = "*" ]; then
-            printf '%s%s%s\n' "$COLOR_GREEN" "$row_text" "$COLOR_RESET"
+            frame="${frame}${COLOR_GREEN}${row_text}${COLOR_RESET}${CLEAR_EOL}"$'\n'
         else
-            printf '%s\n' "$row_text"
+            frame="${frame}${row_text}${CLEAR_EOL}"$'\n'
         fi
     done
 
-    # pad remaining rows so footer stays pinned
+    # pad remaining rows so footer stays pinned, clearing any stale longer content
     local printed=$((end - scroll_top))
     [ "$n" -eq 0 ] && printed=1
     for ((i = printed; i < list_height; i++)); do
-        printf '\n'
+        frame="${frame}${CLEAR_EOL}"$'\n'
     done
 
-    tput cup $((rows - 2)) 0
-    printf '%s' "${COLOR_DIM}"
-    printf '%s' "up/down/j/k:move  enter:checkout  d:delete  D:force-delete  r:rename  /:filter  R:refresh  q:quit"
-    printf '%s\n' "$COLOR_RESET"
+    local footer_text="up/down/j/k:move  enter:checkout  d:delete  D:force-delete  r:rename  /:filter  R:refresh  q:quit"
+    footer_text="${footer_text:0:$cols}"
+    printf -v footer_text '%-*s' "$cols" "$footer_text"
+    frame="${frame}${COLOR_FOOTER}${footer_text}${COLOR_RESET}"$'\n'
 
-    tput cup $((rows - 1)) 0
-    tput el
-    if [ -n "$status_msg" ]; then
-        printf '%s' "$status_msg"
-    fi
+    frame="${frame}${status_msg}${CLEAR_EOL}"
+
+    tput cup 0 0
+    printf '%s' "$frame"
 }
 
 # ---- prompts --------------------------------------------------------------------
