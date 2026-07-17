@@ -1,0 +1,60 @@
+.Dd July 17, 2026
+.Dt GBM 1
+.Os
+.Sh NAME
+.Nm gbm
+.Nd interactive htop-style git branch manager
+.Sh SYNOPSIS
+.Nm
+.Op Fl h | Fl -help
+.Op Fl v | Fl -version
+.Sh DESCRIPTION
+.Nm
+opens an interactive, full-screen list of the local branches in the
+current git repository, sorted by most recently committed.
+Navigate with the arrow keys or
+.Ic j / k
+and act on the selected branch with single-letter commands.
+.Nm
+must be run inside a git repository, from an interactive terminal.
+.Sh KEYS
+.Bl -tag -width "up/down, j/k"
+.It Ic up/down , Ic j/k
+Move selection up or down.
+.It Ic enter
+Checkout the selected branch.
+.It Ic d
+Delete the selected branch
+.Pq safe delete, refuses unmerged branches .
+.It Ic D
+Force delete the selected branch, with confirmation.
+.It Ic r
+Rename the selected branch.
+.It Ic /
+Filter the branch list by substring.
+.It Ic R
+Refresh the branch list.
+.It Ic q
+Quit.
+.El
+.Pp
+The currently checked-out branch cannot be deleted.
+.Sh OPTIONS
+.Bl -tag -width "-h, --help"
+.It Fl h , Fl -help
+Print usage and the key reference, then exit.
+.It Fl v , Fl -version
+Print the version, then exit.
+.El
+.Sh EXIT STATUS
+.Nm
+exits 0 on normal quit
+.Pq Ic q ,
+and non-zero if run outside a git repository or without an
+interactive terminal.
+.Sh AUTHOR
+.An Manas Tanneeru
+.Sh SEE ALSO
+.Xr git-branch 1
+.Sh LICENSE
+MIT

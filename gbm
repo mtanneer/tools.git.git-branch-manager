@@ -19,6 +19,33 @@ if [ "${1:-}" = "--version" ] || [ "${1:-}" = "-v" ]; then
     exit 0
 fi
 
+if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
+    cat <<'EOF'
+gbm - interactive htop-style git branch manager
+
+Usage: gbm
+
+Run gbm from inside any git repository to open an interactive branch list.
+
+Keys:
+  up/down, j/k   move selection
+  enter          checkout selected branch
+  d              delete branch (safe, refuses unmerged)
+  D              force delete (with confirmation)
+  r              rename selected branch
+  /              filter branches by substring
+  R              refresh branch list
+  q              quit
+
+Options:
+  -h, --help     show this help and exit
+  -v, --version  show version and exit
+
+See also: man gbm
+EOF
+    exit 0
+fi
+
 # ---- environment checks ----------------------------------------------------
 
 if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then

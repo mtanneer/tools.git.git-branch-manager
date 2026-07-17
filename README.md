@@ -23,11 +23,14 @@ then:
 ```
 chmod +x gbm
 mv gbm /usr/local/bin/gbm
+mkdir -p /usr/local/share/man/man1
+cp gbm.1 /usr/local/share/man/man1/
 ```
 
 ## Usage
 
-Run `gbm` from inside any git repository.
+Run `gbm` from inside any git repository. See `gbm --help` or `man gbm` for
+the full keybinding reference.
 
 | Key | Action |
 |---|---|
