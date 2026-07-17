@@ -3,6 +3,8 @@
 Interactive, htop-style git branch manager. Navigate branches with arrow
 keys or j/k, act on them with single-letter commands.
 
+![gbm demo](assets/demo.gif)
+
 ## Install
 
 ### Homebrew (mac / Linuxbrew)
