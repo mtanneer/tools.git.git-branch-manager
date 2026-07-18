@@ -44,5 +44,11 @@ jobs:
           assert-install: false
           detik-install: false
           file-install: false
+      - name: Install expect (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y expect
+      - name: Install expect (macOS)
+        if: runner.os == 'macOS'
+        run: brew install expect
       - name: Run tests
         run: bats tests/gbm.bats
