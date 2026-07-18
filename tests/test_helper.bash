@@ -32,9 +32,3 @@ setup_scratch_repo() {
     git checkout -q main
     unset GIT_AUTHOR_DATE GIT_COMMITTER_DATE
 }
-
-run_expect() {
-    local script="$1"
-    shift
-    expect -f "$FIXTURES/$script" "$GBM" "$@"
-}

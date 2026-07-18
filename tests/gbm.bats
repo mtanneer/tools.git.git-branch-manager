@@ -41,49 +41,49 @@ setup() {
 }
 
 @test "enter checks out the selected branch" {
-    run run_expect checkout_down.exp
+    run expect -f "$FIXTURES/checkout_down.exp" "$GBM"
     [ "$status" -eq 0 ]
     [ "$(git -C "$REPO" branch --show-current)" = "main" ]
 }
 
 @test "d refuses to delete the currently checked-out branch" {
-    run run_expect delete_current_refused.exp
+    run expect -f "$FIXTURES/delete_current_refused.exp" "$GBM"
     [ "$status" -eq 0 ]
     git -C "$REPO" show-ref --verify --quiet refs/heads/main
 }
 
 @test "d deletes a merged branch" {
-    run run_expect delete_merged.exp
+    run expect -f "$FIXTURES/delete_merged.exp" "$GBM"
     [ "$status" -eq 0 ]
     ! git -C "$REPO" show-ref --verify --quiet refs/heads/merged-feature
 }
 
 @test "D force-deletes an unmerged branch after y confirmation" {
-    run run_expect force_delete_confirm.exp
+    run expect -f "$FIXTURES/force_delete_confirm.exp" "$GBM"
     [ "$status" -eq 0 ]
     ! git -C "$REPO" show-ref --verify --quiet refs/heads/unmerged-feature
 }
 
 @test "D cancels on non-y confirmation" {
-    run run_expect force_delete_cancel.exp
+    run expect -f "$FIXTURES/force_delete_cancel.exp" "$GBM"
     [ "$status" -eq 0 ]
     git -C "$REPO" show-ref --verify --quiet refs/heads/unmerged-feature
 }
 
 @test "r renames the selected branch" {
-    run run_expect rename.exp
+    run expect -f "$FIXTURES/rename.exp" "$GBM"
     [ "$status" -eq 0 ]
     ! git -C "$REPO" show-ref --verify --quiet refs/heads/unmerged-feature
     git -C "$REPO" show-ref --verify --quiet refs/heads/renamed-branch
 }
 
 @test "/ filters the branch list and enter checks out the filtered match" {
-    run run_expect filter_checkout.exp
+    run expect -f "$FIXTURES/filter_checkout.exp" "$GBM"
     [ "$status" -eq 0 ]
     [ "$(git -C "$REPO" branch --show-current)" = "unmerged-feature" ]
 }
 
 @test "q quits cleanly" {
-    run run_expect quit.exp
+    run expect -f "$FIXTURES/quit.exp" "$GBM"
     [ "$status" -eq 0 ]
 }
