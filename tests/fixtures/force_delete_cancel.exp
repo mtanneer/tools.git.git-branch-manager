@@ -1,0 +1,11 @@
+#!/usr/bin/env expect
+set gbm [lindex $argv 0]
+set timeout 5
+spawn $gbm
+expect -re "branch\\(es\\)"
+send "D"
+expect -re "Force delete 'unmerged-feature'"
+send "n"
+expect -re "Cancelled"
+send "q"
+expect eof

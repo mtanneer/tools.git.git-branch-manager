@@ -1,0 +1,7 @@
+#!/usr/bin/env expect
+set gbm [lindex $argv 0]
+set timeout 5
+spawn $gbm
+expect -re "branch\\(es\\)"
+send "q"
+expect eof

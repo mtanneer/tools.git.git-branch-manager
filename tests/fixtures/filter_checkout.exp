@@ -1,0 +1,16 @@
+#!/usr/bin/env expect
+# Filter down to "merged-feature" (matches merged-feature and unmerged-feature),
+# narrow further to just "merged-f" won't disambiguate, so filter to the full
+# unique substring "un" which only unmerged-feature contains, then checkout row 0.
+set gbm [lindex $argv 0]
+set timeout 5
+spawn $gbm
+expect -re "branch\\(es\\)"
+send "/"
+expect -re "Filter:"
+send "un\r"
+expect -re "\\\[filter: un\\\]"
+send "\r"
+expect -re "Switched to 'unmerged-feature'"
+send "q"
+expect eof

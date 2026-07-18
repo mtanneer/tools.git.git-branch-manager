@@ -1,0 +1,11 @@
+#!/usr/bin/env expect
+# Move down once (unmerged-feature -> main) then checkout.
+set gbm [lindex $argv 0]
+set timeout 5
+spawn $gbm
+expect -re "branch\\(es\\)"
+send "j"
+send "\r"
+expect -re "Switched to"
+send "q"
+expect eof

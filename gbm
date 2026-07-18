@@ -315,8 +315,7 @@ do_delete() {
 
 do_rename() {
     local name="$1"
-    read_line_raw "New name for '$name': "
-    if [ $? -ne 0 ] || [ -z "$PROMPT_RESULT" ]; then
+    if ! read_line_raw "New name for '$name': " || [ -z "$PROMPT_RESULT" ]; then
         status_msg="Rename cancelled"
         return
     fi
@@ -420,8 +419,7 @@ while true; do
             fi
             ;;
         /)
-            read_line_raw "Filter: "
-            if [ $? -eq 0 ]; then
+            if read_line_raw "Filter: "; then
                 filter="$PROMPT_RESULT"
             fi
             apply_filter
