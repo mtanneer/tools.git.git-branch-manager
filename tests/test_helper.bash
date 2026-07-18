@@ -1,6 +1,10 @@
 GBM="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/gbm"
 FIXTURES="$(cd "$(dirname "${BASH_SOURCE[0]}")/fixtures" && pwd)"
 
+# CI runners spawn steps without a TERM set, which makes gbm's `tput lines`/
+# `tput cols` calls fail and crash the script before expect can drive it.
+export TERM="${TERM:-xterm}"
+
 # Sets up main with a merged-feature branch (ancestor of main, safe to -d) and
 # an unmerged-feature branch (newest commit, so it sorts first in gbm's list).
 # Commit dates are set explicitly (spaced a day apart) since gbm sorts branches
