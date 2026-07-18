@@ -1,0 +1,11 @@
+#!/usr/bin/env expect
+# merged-feature is the 3rd (oldest) row: two "j" moves selects it, then safe-delete.
+set gbm [lindex $argv 0]
+set timeout 5
+spawn $gbm
+expect -re "branch\\(es\\)"
+send "jj"
+send "d"
+expect -re "Deleted 'merged-feature'"
+send "q"
+expect eof

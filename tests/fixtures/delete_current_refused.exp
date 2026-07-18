@@ -1,0 +1,11 @@
+#!/usr/bin/env expect
+# Selected row 0 is unmerged-feature; move to main (current branch) and try to delete it.
+set gbm [lindex $argv 0]
+set timeout 5
+spawn $gbm
+expect -re "branch\\(es\\)"
+send "j"
+send "d"
+expect -re "Cannot delete the currently checked-out branch"
+send "q"
+expect eof

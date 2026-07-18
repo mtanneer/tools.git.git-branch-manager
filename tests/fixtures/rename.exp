@@ -1,0 +1,12 @@
+#!/usr/bin/env expect
+# Rename row 0 (unmerged-feature) to renamed-branch.
+set gbm [lindex $argv 0]
+set timeout 5
+spawn $gbm
+expect -re "branch\\(es\\)"
+send "r"
+expect -re "New name for"
+send "renamed-branch\r"
+expect -re "Renamed 'unmerged-feature' -> 'renamed-branch'"
+send "q"
+expect eof
