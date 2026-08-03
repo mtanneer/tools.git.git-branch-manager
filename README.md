@@ -10,8 +10,7 @@ keys or j/k, act on them with single-letter commands.
 ### Homebrew (mac / Linuxbrew)
 
 ```
-brew tap mtanneer/tools
-brew install gbm
+brew install mtanneer/tools/gbm
 ```
 
 ### Manual (any linux/mac with bash)
