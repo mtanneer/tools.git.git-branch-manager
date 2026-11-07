@@ -1,0 +1,9 @@
+# devhub project manifest. Schema: ~/dev/tools.all.devhub/SCHEMA.md
+status = "maintenance"
+status_note = "finished tool with releases and brew formula, idle"
+purpose = "Interactive htop-style git branch manager (gbm) for the terminal"
+tags = ["git"]
+depends_on = []
+deploy = "brew formula (mtanneer/tools), GitHub releases"
+next = []
+# evidence: README.md, CLAUDE.md, workflows
